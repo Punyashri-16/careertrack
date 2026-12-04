@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create Account')}"></head>
+<body>
+<div class="ct-auth-wrapper row g-0">
+    <!-- Left Brand Panel -->
+    <div class="col-lg-5 ct-auth-brand-pane d-none d-lg-flex">
+        <div>
+            <div class="ct-brand-logo mb-4">
+                <span class="ct-brand-icon"><i class="bi bi-compass-fill"></i></span>
+                <span>CareerTrack</span>
+            </div>
+            <h2 class="display-6 fw-bold mb-3">Start Organizing Your Placement Prep</h2>
+            <p class="text-light opacity-75 fs-6">
+                Build a structured track record of your applications, core CS skills, aptitude accuracy,
+                and tailored resumes as you prepare for campus and off-campus opportunities.
+            </p>
+        </div>
+        <div class="small text-light opacity-50">
+            Your Journey. Your Skills. Your Career.
+        </div>
+    </div>
+
+    <!-- Right Register Form -->
+    <div class="col-lg-7 ct-auth-form-pane">
+        <div class="ct-auth-card" style="max-width: 540px;">
+            <h1 class="h4 fw-bold mb-1">Create Student Account</h1>
+            <p class="text-muted small mb-4">Set up your private CareerTrack workspace.</p>
+
+            <div th:if="${errorMessage}" class="alert alert-danger py-2 small" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/register}" th:object="${registerRequest}" method="post" novalidate>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label for="fullName" class="form-label small fw-semibold">Full Name *</label>
+                        <input type="text" id="fullName" th:field="*{fullName}" class="form-control"
+                               th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                               placeholder="e.g. Ananya Sharma" required>
+                        <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                    </div>
+
+                    <div class="col-12">
+                        <label for="email" class="form-label small fw-semibold">College / Personal Email *</label>
+                        <input type="email" id="email" th:field="*{email}" class="form-control"
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                               placeholder="ananya@college.edu" required>
+                        <div class="invalid-feedback" th:errors="*{email}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="password" class="form-label small fw-semibold">Password *</label>
+                        <input type="password" id="password" th:field="*{password}" class="form-control"
+                               th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                               placeholder="Min 6 characters" required>
+                        <div class="invalid-feedback" th:errors="*{password}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="confirmPassword" class="form-label small fw-semibold">Confirm Password *</label>
+                        <input type="password" id="confirmPassword" th:field="*{confirmPassword}" class="form-control"
+                               th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'"
+                               placeholder="Repeat password" required>
+                        <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="college" class="form-label small fw-semibold">College / University</label>
+                        <input type="text" id="college" th:field="*{college}" class="form-control"
+                               placeholder="e.g. RV College of Engineering">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="degreeBranch" class="form-label small fw-semibold">Degree &amp; Branch</label>
+                        <input type="text" id="degreeBranch" th:field="*{degreeBranch}" class="form-control"
+                               placeholder="e.g. B.E. Computer Science">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="graduationYear" class="form-label small fw-semibold">Graduation Year</label>
+                        <input type="number" id="graduationYear" th:field="*{graduationYear}" class="form-control"
+                               th:classappend="${#fields.hasErrors('graduationYear')} ? 'is-invalid'"
+                               min="2000" max="2040" placeholder="2027">
+                        <div class="invalid-feedback" th:errors="*{graduationYear}"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mt-4">
+                    Create Account <i class="bi bi-person-check ms-1"></i>
+                </button>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top">
+                <span class="small text-muted">Already registered?</span>
+                <a th:href="@{/login}" class="small fw-semibold text-decoration-none ms-1">Sign in here</a>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

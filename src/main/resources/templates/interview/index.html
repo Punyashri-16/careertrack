@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Interview Preparation')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: appShell('Interview Preparation Bank', 'interview', ~{::section})}">
+    <section>
+        <!-- Preparation Progress Header -->
+        <div class="ct-card p-4 mb-4">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-7">
+                    <h2 class="h5 fw-bold mb-1">Technical &amp; HR Interview Bank</h2>
+                    <p class="small text-muted mb-0">
+                        Explore curated questions across 8 technical and 4 non-technical tracks. Bookmark favorites and mark completed questions.
+                    </p>
+                </div>
+                <div class="col-lg-5">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1">
+                        <span>Completion Progress</span>
+                        <span>
+                            <span th:text="${stats.completed}">0</span> / <span th:text="${stats.total}">0</span> completed
+                            (<span th:text="${stats.favorites}">0</span> starred)
+                        </span>
+                    </div>
+                    <div class="ct-progress">
+                        <div class="progress-bar bg-primary h-100" th:style="'width:' + ${stats.percentage} + '%'"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search & Filters -->
+        <div class="ct-card p-3 mb-4">
+            <form th:action="@{/interview}" method="get" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label for="iqSearch" class="form-label small fw-semibold mb-1">Search Questions or Tags</label>
+                    <input type="text" id="iqSearch" name="search" th:value="${search}"
+                           class="form-control form-control-sm" placeholder="e.g. HashMap, ACID, STAR">
+                </div>
+                <div class="col-md-3">
+                    <label for="iqCategory" class="form-label small fw-semibold mb-1">Category</label>
+                    <select id="iqCategory" name="category" class="form-select form-select-sm">
+                        <option value="">All Categories</option>
+                        <option th:each="cat : ${categories}" th:value="${cat.name()}"
+                                th:text="${(cat.technical ? '[Tech] ' : '[Non-Tech] ') + cat.displayName}"
+                                th:selected="${selectedCategory == cat}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="iqFilter" class="form-label small fw-semibold mb-1">Filter</label>
+                    <select id="iqFilter" name="filter" class="form-select form-select-sm">
+                        <option value="all" th:selected="${selectedFilter == 'all'}">All Questions</option>
+                        <option value="technical" th:selected="${selectedFilter == 'technical'}">Technical Only</option>
+                        <option value="non-technical" th:selected="${selectedFilter == 'non-technical'}">Non-Technical Only</option>
+                        <option value="favorites" th:selected="${selectedFilter == 'favorites'}">Favorites Only</option>
+                        <option value="completed" th:selected="${selectedFilter == 'completed'}">Completed Only</option>
+                        <option value="pending" th:selected="${selectedFilter == 'pending'}">Remaining Only</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-fill">Filter</button>
+                    <a th:href="@{/interview}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Questions Accordion / Cards -->
+        <div th:if="${questions.isEmpty()}" class="ct-card ct-empty-state">
+            <div class="ct-empty-icon"><i class="bi bi-chat-square-text"></i></div>
+            <h3 class="h6 fw-bold text-dark">No matching interview questions</h3>
+            <p class="small mb-3">Try clearing your search keyword or switching filters.</p>
+            <a th:href="@{/interview}" class="btn btn-outline-primary btn-sm">View All Questions</a>
+        </div>
+
+        <div class="d-flex flex-column gap-3" th:if="${!questions.isEmpty()}">
+            <div class="ct-card p-4" th:each="q, iter : ${questions}">
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="badge badge-soft-primary" th:text="${q.category.displayName}">Java</span>
+                        <span class="badge"
+                              th:classappend="${q.category.technical} ? 'badge-soft-info' : 'badge-soft-secondary'"
+                              th:text="${q.category.technical} ? 'Technical' : 'Non-Technical'">Technical</span>
+                        <span class="badge"
+                              th:classappend="${q.difficulty.name() == 'HARD'} ? 'badge-soft-danger' : (${q.difficulty.name() == 'MEDIUM'} ? 'badge-soft-warning' : 'badge-soft-success')"
+                              th:text="${q.difficulty.displayName}">Medium</span>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <form th:action="@{/interview/{id}/favorite(id=${q.id})}" method="post" class="d-inline">
+                            <input type="hidden" name="redirectQuery"
+                                   th:value="${'filter=' + selectedFilter + (selectedCategory != null ? '&category=' + selectedCategory.name() : '') + (!search.isEmpty() ? '&search=' + search : '')}">
+                            <button type="submit" class="btn btn-sm"
+                                    th:classappend="${q.favorite} ? 'btn-warning text-dark' : 'btn-outline-secondary'">
+                                <i class="bi" th:classappend="${q.favorite} ? 'bi-star-fill' : 'bi-star'"></i>
+                                <span th:text="${q.favorite} ? 'Starred' : 'Favorite'">Favorite</span>
+                            </button>
+                        </form>
+
+                        <form th:action="@{/interview/{id}/complete(id=${q.id})}" method="post" class="d-inline">
+                            <input type="hidden" name="redirectQuery"
+                                   th:value="${'filter=' + selectedFilter + (selectedCategory != null ? '&category=' + selectedCategory.name() : '') + (!search.isEmpty() ? '&search=' + search : '')}">
+                            <button type="submit" class="btn btn-sm"
+                                    th:classappend="${q.completed} ? 'btn-success' : 'btn-outline-success'">
+                                <i class="bi" th:classappend="${q.completed} ? 'bi-check-circle-fill' : 'bi-check-circle'"></i>
+                                <span th:text="${q.completed} ? 'Completed' : 'Mark Done'">Mark Done</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <h3 class="h6 fw-bold text-dark mb-2" th:text="${q.questionText}">Question</h3>
+
+                <div class="mb-2" th:if="${q.tags != null and !q.tags.isBlank()}">
+                    <small class="text-muted"><i class="bi bi-tags me-1"></i><span th:text="${q.tags}">Tags</span></small>
+                </div>
+
+                <button class="btn btn-link btn-sm px-0 text-decoration-none fw-semibold" type="button"
+                        data-bs-toggle="collapse" th:attr="data-bs-target='#ans-' + ${q.id}">
+                    <i class="bi bi-chevron-down me-1"></i> View Model Answer &amp; Explanation
+                </button>
+
+                <div class="collapse mt-2" th:id="'ans-' + ${q.id}">
+                    <div class="p-3 rounded-3 bg-light border">
+                        <div class="small fw-semibold text-primary mb-1">Model Answer</div>
+                        <p class="small mb-2 text-dark" th:text="${q.answer}">Answer</p>
+                        <div th:if="${q.explanation != null and !q.explanation.isBlank()}">
+                            <div class="small fw-semibold text-secondary mb-1">Key Takeaway / Explanation</div>
+                            <p class="small mb-0 text-muted" th:text="${q.explanation}">Explanation</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

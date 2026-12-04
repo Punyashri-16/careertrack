@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Aptitude Practice')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: appShell('Aptitude Practice Arena', 'aptitude', ~{::section})}">
+    <section>
+        <!-- Category Selection Cards -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="h5 fw-bold mb-0">Select Practice Category</h2>
+                <small class="text-muted">Timed assessments graded securely on the backend with step-by-step explanations.</small>
+            </div>
+            <div class="badge badge-soft-primary fs-6 px-3 py-2" th:if="${!attempts.isEmpty()}">
+                Avg Score: <span th:text="${averageScore} + '%'">0%</span>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6 col-xl-3" th:each="cat : ${categories}">
+                <div class="ct-card ct-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="ct-stat-icon bg-primary-subtle text-primary mb-3">
+                            <i class="bi bi-calculator-fill" th:if="${cat.name() == 'QUANTITATIVE'}"></i>
+                            <i class="bi bi-diagram-3-fill" th:if="${cat.name() == 'LOGICAL'}"></i>
+                            <i class="bi bi-book-half" th:if="${cat.name() == 'VERBAL'}"></i>
+                            <i class="bi bi-bar-chart-line-fill" th:if="${cat.name() == 'DATA_INTERPRETATION'}"></i>
+                        </div>
+                        <h3 class="h6 fw-bold mb-1" th:text="${cat.displayName}">Category</h3>
+                        <p class="small text-muted mb-3" th:text="${cat.description}">Description</p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small fw-semibold text-secondary"
+                              th:text="${categoryCounts.get(cat)} + ' Questions'">10 Questions</span>
+                        <a th:href="@{/aptitude/quiz(category=${cat.name()})}" class="btn btn-primary btn-sm">
+                            Start Quiz <i class="bi bi-play-fill"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attempt History -->
+        <div class="ct-card p-4">
+            <h3 class="h6 fw-bold mb-3">Your Quiz Attempt History</h3>
+            <div th:if="${attempts.isEmpty()}" class="ct-empty-state py-4">
+                <div class="ct-empty-icon"><i class="bi bi-stopwatch"></i></div>
+                <p class="small mb-0">No quiz attempts recorded yet. Choose any category above to begin!</p>
+            </div>
+
+            <div class="table-responsive" th:if="${!attempts.isEmpty()}">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr class="small text-uppercase text-muted">
+                        <th>Category</th>
+                        <th>Score</th>
+                        <th>Correct</th>
+                        <th>Time Taken</th>
+                        <th>Completed At</th>
+                        <th class="text-end">Review</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="attempt : ${attempts}">
+                        <td class="fw-semibold" th:text="${attempt.category.displayName}">Quantitative</td>
+                        <td>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${attempt.scorePercentage >= 70} ? 'badge-soft-success' : (${attempt.scorePercentage >= 40} ? 'badge-soft-warning' : 'badge-soft-danger')"
+                                  th:text="${attempt.scorePercentage} + '%'">80%</span>
+                        </td>
+                        <td class="small" th:text="${attempt.correctAnswers} + ' / ' + ${attempt.totalQuestions}">8 / 10</td>
+                        <td class="small" th:text="${attempt.timeTakenSeconds} + ' sec'">120 sec</td>
+                        <td class="small text-muted" th:text="${#temporals.format(attempt.completedAt, 'dd MMM yyyy, HH:mm')}">Date</td>
+                        <td class="text-end">
+                            <a th:href="@{/aptitude/results/{id}(id=${attempt.id})}" class="btn btn-outline-primary btn-sm">
+                                Review Answers
+                            </a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

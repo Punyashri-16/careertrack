@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Quiz Results')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: appShell('Quiz Results & Review', 'aptitude', ~{::section})}">
+    <section>
+        <!-- Score Summary Card -->
+        <div class="ct-card p-4 mb-4">
+            <div class="row align-items-center g-3">
+                <div class="col-md-8">
+                    <span class="badge badge-soft-primary mb-2" th:text="${result.category.displayName}">Category</span>
+                    <h2 class="h4 fw-bold mb-1">Assessment Completed</h2>
+                    <p class="small text-muted mb-0">
+                        Score calculated on server: <strong th:text="${result.correctAnswers}">0</strong> out of
+                        <strong th:text="${result.totalQuestions}">10</strong> correct in
+                        <strong th:text="${result.timeTakenSeconds}">0</strong> seconds.
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="display-5 fw-bold"
+                         th:classappend="${result.scorePercentage >= 70} ? 'text-success' : (${result.scorePercentage >= 40} ? 'text-warning' : 'text-danger')"
+                         th:text="${result.scorePercentage} + '%'">80%</div>
+                    <div class="mt-2">
+                        <a th:href="@{/aptitude}" class="btn btn-primary btn-sm">Back to Aptitude Arena</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question-by-Question Review -->
+        <div class="d-flex flex-column gap-3">
+            <div class="ct-card p-4" th:each="rev, iter : ${result.questionReviews}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="small fw-bold text-muted" th:text="'Question ' + ${iter.index + 1}">Question 1</span>
+                    <span class="badge rounded-pill"
+                          th:classappend="${rev.correct} ? 'badge-soft-success' : 'badge-soft-danger'"
+                          th:text="${rev.correct} ? 'Correct' : 'Incorrect'">Correct</span>
+                </div>
+                <h3 class="h6 fw-bold mb-3" th:text="${rev.questionText}">Question text</h3>
+
+                <div class="row g-2 small mb-3">
+                    <div class="col-md-6">
+                        <div class="p-2 rounded border"
+                             th:classappend="${rev.correctOption == 'A'} ? 'border-success bg-success-subtle' : (${rev.selectedOption == 'A' and !rev.correct} ? 'border-danger bg-danger-subtle' : '')">
+                            <strong>A.</strong> <span th:text="${rev.optionA}">A</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-2 rounded border"
+                             th:classappend="${rev.correctOption == 'B'} ? 'border-success bg-success-subtle' : (${rev.selectedOption == 'B' and !rev.correct} ? 'border-danger bg-danger-subtle' : '')">
+                            <strong>B.</strong> <span th:text="${rev.optionB}">B</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-2 rounded border"
+                             th:classappend="${rev.correctOption == 'C'} ? 'border-success bg-success-subtle' : (${rev.selectedOption == 'C' and !rev.correct} ? 'border-danger bg-danger-subtle' : '')">
+                            <strong>C.</strong> <span th:text="${rev.optionC}">C</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-2 rounded border"
+                             th:classappend="${rev.correctOption == 'D'} ? 'border-success bg-success-subtle' : (${rev.selectedOption == 'D' and !rev.correct} ? 'border-danger bg-danger-subtle' : '')">
+                            <strong>D.</strong> <span th:text="${rev.optionD}">D</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3 bg-light border small">
+                    <div class="mb-1">
+                        <strong>Your Answer:</strong>
+                        <span th:text="${rev.selectedOption != null} ? ${rev.selectedOption} : 'Not answered'">A</span>
+                        &nbsp;|&nbsp;
+                        <strong>Correct Answer:</strong>
+                        <span class="text-success fw-bold" th:text="${rev.correctOption}">B</span>
+                    </div>
+                    <div class="text-muted">
+                        <strong>Explanation:</strong> <span th:text="${rev.explanation}">Explanation</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

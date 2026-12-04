@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Resume Manager')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: appShell('Resume Manager', 'resumes', ~{::section})}">
+    <section>
+        <div class="row g-4">
+            <!-- Upload Card -->
+            <div class="col-lg-4">
+                <div class="ct-card p-4">
+                    <h2 class="h5 fw-bold mb-1">Upload PDF Resume</h2>
+                    <p class="small text-muted mb-3">
+                        Maintain role-specific resume versions (PDF only, max 5 MB). Stored safely outside public web directories.
+                    </p>
+
+                    <form th:action="@{/resumes/upload}" method="post" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label for="labelSelect" class="form-label small fw-semibold">Resume Label *</label>
+                            <input type="text" id="labelSelect" name="label" list="resumeLabelList"
+                                   class="form-control form-control-sm" value="General" maxlength="100" required>
+                            <datalist id="resumeLabelList">
+                                <option th:each="lbl : ${presetLabels}" th:value="${lbl}"></option>
+                            </datalist>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="resumeFile" class="form-label small fw-semibold">PDF File *</label>
+                            <input type="file" id="resumeFile" name="file" accept=".pdf,application/pdf"
+                                   class="form-control form-control-sm" required>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="makePrimary" name="makePrimary" value="true">
+                            <label class="form-check-label small" for="makePrimary">
+                                Set as primary resume
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 btn-sm py-2 fw-semibold">
+                            <i class="bi bi-cloud-arrow-up me-1"></i> Upload Resume
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Uploaded Versions List -->
+            <div class="col-lg-8">
+                <div class="ct-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h6 fw-bold mb-0">Uploaded Resume Versions</h3>
+                        <span class="badge badge-soft-primary" th:text="${resumes.size()} + ' version(s)'">0 versions</span>
+                    </div>
+
+                    <div th:if="${resumes.isEmpty()}" class="ct-empty-state">
+                        <div class="ct-empty-icon"><i class="bi bi-file-earmark-pdf"></i></div>
+                        <h4 class="h6 fw-bold text-dark">No resumes uploaded yet</h4>
+                        <p class="small mb-0">Upload your General, Java Developer, AI/ML, or Internship PDF resume using the form.</p>
+                    </div>
+
+                    <div class="d-flex flex-column gap-3" th:if="${!resumes.isEmpty()}">
+                        <div class="p-3 rounded-3 border d-flex flex-wrap justify-content-between align-items-center gap-3"
+                             th:each="res : ${resumes}"
+                             th:classappend="${res.primaryResume} ? 'border-primary bg-primary bg-opacity-10' : 'bg-white'">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="ct-stat-icon bg-danger-subtle text-danger">
+                                    <i class="bi bi-file-earmark-pdf-fill"></i>
+                                </div>
+                                <div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="fw-bold text-dark" th:text="${res.label}">General</span>
+                                        <span class="badge bg-primary" th:if="${res.primaryResume}">Primary</span>
+                                    </div>
+                                    <div class="small text-muted" th:text="${res.originalFilename}">resume.pdf</div>
+                                    <div class="text-muted" style="font-size: 0.76rem;">
+                                        <span th:text="${res.formattedSize}">120 KB</span> &bull;
+                                        Uploaded <span th:text="${#temporals.format(res.uploadedAt, 'dd MMM yyyy, HH:mm')}">Date</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <a th:href="@{/resumes/{id}/download(id=${res.id})}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-download me-1"></i> Download
+                                </a>
+                                <form th:if="${!res.primaryResume}" th:action="@{/resumes/{id}/primary(id=${res.id})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm">Set Primary</button>
+                                </form>
+                                <form th:action="@{/resumes/{id}/delete(id=${res.id})}" method="post" class="d-inline"
+                                      data-confirm="Delete this resume version permanently?">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Delete">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

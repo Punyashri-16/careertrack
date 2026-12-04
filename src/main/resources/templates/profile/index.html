@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profile & Settings')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: appShell('Profile & Settings', 'profile', ~{::section})}">
+    <section>
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="ct-card p-4 text-center">
+                    <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mx-auto mb-3 fw-bold fs-3"
+                         style="width: 72px; height: 72px;">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <h2 class="h5 fw-bold mb-1" th:text="${user.fullName}">Student Name</h2>
+                    <p class="small text-muted mb-2" th:text="${user.email}">student@college.edu</p>
+                    <div class="badge badge-soft-primary mb-3"
+                         th:text="${user.degreeBranch ?: 'Student Account'}">B.E. CSE</div>
+                    <div class="text-start small border-top pt-3 mt-2">
+                        <div class="mb-2"><strong>College:</strong> <span th:text="${user.college ?: 'Not specified'}">—</span></div>
+                        <div class="mb-2"><strong>Graduation Year:</strong> <span th:text="${user.graduationYear ?: 'Not specified'}">—</span></div>
+                        <div><strong>Member Since:</strong> <span th:text="${#temporals.format(user.createdAt, 'dd MMM yyyy')}">—</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="ct-card p-4">
+                    <h3 class="h5 fw-bold mb-1">Edit Student Profile</h3>
+                    <p class="small text-muted mb-4">Keep your academic details and professional bio up to date.</p>
+
+                    <form th:action="@{/profile}" th:object="${profileRequest}" method="post" novalidate>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="fullName" class="form-label small fw-semibold">Full Name *</label>
+                                <input type="text" id="fullName" th:field="*{fullName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'" required>
+                                <div class="invalid-feedback" th:errors="*{fullName}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="email" class="form-label small fw-semibold">Email Address *</label>
+                                <input type="email" id="email" th:field="*{email}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'" required>
+                                <div class="invalid-feedback" th:errors="*{email}"></div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="college" class="form-label small fw-semibold">College / University</label>
+                                <input type="text" id="college" th:field="*{college}" class="form-control"
+                                       placeholder="e.g. National Institute of Technology">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="degreeBranch" class="form-label small fw-semibold">Degree &amp; Branch</label>
+                                <input type="text" id="degreeBranch" th:field="*{degreeBranch}" class="form-control"
+                                       placeholder="e.g. B.Tech Computer Science">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="graduationYear" class="form-label small fw-semibold">Graduation Year</label>
+                                <input type="number" id="graduationYear" th:field="*{graduationYear}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('graduationYear')} ? 'is-invalid'" min="2000" max="2040">
+                                <div class="invalid-feedback" th:errors="*{graduationYear}"></div>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="bio" class="form-label small fw-semibold">Short Professional Bio</label>
+                                <textarea id="bio" th:field="*{bio}" rows="4" class="form-control"
+                                          th:classappend="${#fields.hasErrors('bio')} ? 'is-invalid'"
+                                          placeholder="Highlight your target roles, core stack, and key projects..."></textarea>
+                                <div class="invalid-feedback" th:errors="*{bio}"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-4">
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="bi bi-save me-1"></i> Save Profile Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

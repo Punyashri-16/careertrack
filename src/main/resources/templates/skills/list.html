@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Skill Tracker')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: appShell('Skill Development Tracker', 'skills', ~{::section})}">
+    <section>
+        <!-- Top Overview + Chart -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-5">
+                <div class="ct-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="badge badge-soft-primary mb-2">Skill Mastery Overview</span>
+                        <h2 class="h4 fw-bold mb-1">Technical &amp; Soft Skill Progress</h2>
+                        <p class="small text-muted mb-3">Monitor proficiency milestones from Beginner to Advanced across core placement domains.</p>
+                    </div>
+                    <div class="p-3 rounded-3 bg-light border mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-semibold">Average Progress Across All Skills</span>
+                            <span class="fw-bold text-primary" th:text="${averageProgress} + '%'">0%</span>
+                        </div>
+                        <div class="ct-progress">
+                            <div class="progress-bar bg-primary h-100" th:style="'width:' + ${averageProgress} + '%'"></div>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/skills/new}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-lg me-1"></i> Add Skill
+                        </a>
+                        <form th:action="@{/skills}" method="get" class="d-inline-flex gap-2 flex-fill">
+                            <select name="category" class="form-select form-select-sm" onchange="this.form.submit()">
+                                <option value="">All Categories</option>
+                                <option th:each="cat : ${categories}" th:value="${cat.name()}"
+                                        th:text="${cat.displayName}" th:selected="${selectedCategory == cat}"></option>
+                            </select>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="ct-card p-4 h-100">
+                    <h3 class="h6 fw-bold mb-3">Category Proficiency Breakdown</h3>
+                    <div class="ct-chart-container" style="height: 210px;" th:if="${!categoryProgress.isEmpty()}">
+                        <canvas id="skillsBreakdownChart"></canvas>
+                    </div>
+                    <div class="ct-empty-state py-4" th:if="${categoryProgress.isEmpty()}">
+                        <p class="small mb-0">Add skills to display your category-wise progress chart.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Skill Cards -->
+        <div th:if="${skills.isEmpty()}" class="ct-card ct-empty-state">
+            <div class="ct-empty-icon"><i class="bi bi-bar-chart-steps"></i></div>
+            <h3 class="h6 fw-bold text-dark">No skills tracked yet</h3>
+            <p class="small mb-3">Add programming languages, frameworks, databases, or core CS subjects to track progress.</p>
+            <a th:href="@{/skills/new}" class="btn btn-primary btn-sm">Add First Skill</a>
+        </div>
+
+        <div class="row g-3" th:if="${!skills.isEmpty()}">
+            <div class="col-md-6 col-xl-4" th:each="skill : ${skills}">
+                <div class="ct-card ct-card-hover p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <div>
+                                <span class="badge badge-soft-primary mb-1" th:text="${skill.category.displayName}">Category</span>
+                                <h4 class="h6 fw-bold mb-0" th:text="${skill.name}">Java</h4>
+                            </div>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${skill.learningStatus.name() == 'COMPLETED'} ? 'badge-soft-success' : (${skill.learningStatus.name() == 'IN_PROGRESS'} ? 'badge-soft-info' : 'badge-soft-secondary')"
+                                  th:text="${skill.learningStatus.displayName}">In Progress</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between small text-muted mb-1 mt-3">
+                            <span>Current: <strong class="text-dark" th:text="${skill.proficiencyLevel.displayName}">Intermediate</strong></span>
+                            <span>Target: <strong class="text-dark" th:text="${skill.targetProficiency.displayName}">Advanced</strong></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center small fw-semibold mt-2 mb-1">
+                            <span>Progress</span>
+                            <span class="text-primary" th:text="${skill.progressPercentage} + '%'">70%</span>
+                        </div>
+                        <div class="ct-progress mb-3">
+                            <div class="progress-bar bg-primary h-100"
+                                 th:style="'width:' + ${skill.progressPercentage} + '%'"></div>
+                        </div>
+
+                        <p class="small text-muted mb-3" th:if="${skill.notes != null and !skill.notes.isBlank()}"
+                           th:text="${skill.notes}">Notes</p>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-2 border-top">
+                        <a th:href="@{/skills/{id}/edit(id=${skill.id})}" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-pencil me-1"></i> Edit
+                        </a>
+                        <form th:action="@{/skills/{id}/delete(id=${skill.id})}" method="post" class="d-inline"
+                              data-confirm="Remove this skill from your tracker?">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', () => {
+        const categoryMap = /*[[${categoryProgress}]]*/ {};
+        const canvas = document.getElementById('skillsBreakdownChart');
+        if (canvas && Object.keys(categoryMap).length > 0) {
+            new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(categoryMap),
+                    datasets: [{
+                        label: 'Average Progress (%)',
+                        data: Object.values(categoryMap),
+                        backgroundColor: '#2563EB',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: appShell('Dashboard', 'dashboard', ~{::section})}">
+    <section>
+        <!-- Welcome & Readiness Banner -->
+        <div class="ct-card p-4 mb-4" style="background: linear-gradient(125deg, #0B1F3A 0%, #132B4F 65%, #1D3D6B 100%); color: #fff;">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <div class="small text-info fw-semibold text-uppercase mb-1">Placement Command Center</div>
+                    <h2 class="h3 fw-bold mb-2">Welcome back, <span th:text="${summary.studentName}">Student</span></h2>
+                    <p class="text-light opacity-75 mb-3 small">
+                        Track your applications, build core competencies, practice aptitude tests, and keep your primary resume ready.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a th:href="@{/jobs/new}" class="btn btn-primary btn-sm">
+                            <i class="bi bi-plus-circle me-1"></i> Add Job Application
+                        </a>
+                        <a th:href="@{/skills/new}" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-lightning-charge me-1"></i> Track Skill
+                        </a>
+                        <a th:href="@{/aptitude}" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-stopwatch me-1"></i> Take Aptitude Quiz
+                        </a>
+                        <a th:href="@{/resumes}" class="btn btn-outline-light btn-sm">
+                            <i class="bi bi-upload me-1"></i> Upload Resume
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="p-3 rounded-3" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="small fw-semibold">Placement Readiness Index</span>
+                            <span class="fs-4 fw-bold text-info" th:text="${summary.placementReadinessScore} + '%'">0%</span>
+                        </div>
+                        <div class="progress bg-white bg-opacity-25" style="height: 10px;">
+                            <div class="progress-bar bg-info" role="progressbar"
+                                 th:style="'width:' + ${summary.placementReadinessScore} + '%'"
+                                 th:attr="aria-valuenow=${summary.placementReadinessScore}" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                        <div class="small text-light opacity-75 mt-2" style="font-size: 0.76rem;">
+                            Calculated dynamically from profile, applications, skills, interview prep, quizzes, and resumes.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-xl-4 col-xxl-2">
+                <div class="ct-card ct-card-hover ct-stat-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="ct-stat-icon bg-primary-subtle text-primary"><i class="bi bi-briefcase-fill"></i></span>
+                    </div>
+                    <div class="ct-stat-value" th:text="${summary.totalApplications}">0</div>
+                    <div class="ct-stat-label">Total Applications</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-4 col-xxl-2">
+                <div class="ct-card ct-card-hover ct-stat-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="ct-stat-icon bg-info-subtle text-info"><i class="bi bi-hourglass-split"></i></span>
+                    </div>
+                    <div class="ct-stat-value" th:text="${summary.applicationsInProgress}">0</div>
+                    <div class="ct-stat-label">In Progress</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-4 col-xxl-2">
+                <div class="ct-card ct-card-hover ct-stat-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="ct-stat-icon bg-warning-subtle text-warning"><i class="bi bi-calendar-event-fill"></i></span>
+                    </div>
+                    <div class="ct-stat-value" th:text="${summary.interviewsScheduled}">0</div>
+                    <div class="ct-stat-label">Interviews Scheduled</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-4 col-xxl-2">
+                <div class="ct-card ct-card-hover ct-stat-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="ct-stat-icon bg-success-subtle text-success"><i class="bi bi-bar-chart-steps"></i></span>
+                    </div>
+                    <div class="ct-stat-value" th:text="${summary.totalSkills}">0</div>
+                    <div class="ct-stat-label">Skills (<span th:text="${summary.averageSkillProgress} + '%'">0%</span> avg)</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-4 col-xxl-2">
+                <div class="ct-card ct-card-hover ct-stat-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="ct-stat-icon bg-primary-subtle text-primary"><i class="bi bi-stopwatch-fill"></i></span>
+                    </div>
+                    <div class="ct-stat-value" th:text="${summary.averageAptitudeScore} + '%'">0%</div>
+                    <div class="ct-stat-label">Aptitude Avg (<span th:text="${summary.quizAttemptsCount}">0</span> quizzes)</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-4 col-xxl-2">
+                <div class="ct-card ct-card-hover ct-stat-card h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="ct-stat-icon bg-secondary-subtle text-secondary"><i class="bi bi-file-earmark-pdf-fill"></i></span>
+                    </div>
+                    <div class="ct-stat-value" th:text="${summary.resumeCount > 0} ? 'Ready' : 'Missing'">Missing</div>
+                    <div class="ct-stat-label"
+                         th:text="${summary.primaryResume != null} ? ${summary.primaryResume.label} : 'Upload PDF Resume'">Resume Status</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-4">
+                <div class="ct-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h6 fw-bold mb-0">Application Status</h3>
+                        <a th:href="@{/jobs}" class="small text-decoration-none">View all</a>
+                    </div>
+                    <div class="ct-chart-container" th:if="${summary.totalApplications > 0}">
+                        <canvas id="jobStatusChart"></canvas>
+                    </div>
+                    <div class="ct-empty-state py-4" th:if="${summary.totalApplications == 0}">
+                        <i class="bi bi-briefcase fs-2 text-muted d-block mb-2"></i>
+                        <p class="small mb-2">No job applications tracked yet.</p>
+                        <a th:href="@{/jobs/new}" class="btn btn-outline-primary btn-sm">Add First Application</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="ct-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h6 fw-bold mb-0">Skill Progress by Category</h3>
+                        <a th:href="@{/skills}" class="small text-decoration-none">Manage</a>
+                    </div>
+                    <div class="ct-chart-container" th:if="${!summary.skillCategoryProgress.isEmpty()}">
+                        <canvas id="skillCategoryChart"></canvas>
+                    </div>
+                    <div class="ct-empty-state py-4" th:if="${summary.skillCategoryProgress.isEmpty()}">
+                        <i class="bi bi-bar-chart-steps fs-2 text-muted d-block mb-2"></i>
+                        <p class="small mb-2">Add skills to visualize category progress.</p>
+                        <a th:href="@{/skills/new}" class="btn btn-outline-primary btn-sm">Add First Skill</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="ct-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h3 class="h6 fw-bold mb-0">Aptitude Performance</h3>
+                        <a th:href="@{/aptitude}" class="small text-decoration-none">Practice</a>
+                    </div>
+                    <div class="ct-chart-container" th:if="${summary.quizAttemptsCount > 0}">
+                        <canvas id="aptitudePerformanceChart"></canvas>
+                    </div>
+                    <div class="ct-empty-state py-4" th:if="${summary.quizAttemptsCount == 0}">
+                        <i class="bi bi-stopwatch fs-2 text-muted d-block mb-2"></i>
+                        <p class="small mb-2">Complete an aptitude quiz to view score trends.</p>
+                        <a th:href="@{/aptitude}" class="btn btn-outline-primary btn-sm">Start Quiz</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interview Progress + Recent Activities -->
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="ct-card p-4 h-100">
+                    <h3 class="h6 fw-bold mb-3">Interview &amp; Resume Snapshot</h3>
+                    <div class="p-3 rounded-3 bg-light border mb-3">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span>Interview Questions Completed</span>
+                            <span th:text="${summary.completedInterviewQuestions} + ' / ' + ${summary.totalInterviewQuestions}">0 / 0</span>
+                        </div>
+                        <div class="ct-progress">
+                            <div class="progress-bar bg-primary h-100"
+                                 th:with="pct=${summary.totalInterviewQuestions > 0 ? (summary.completedInterviewQuestions * 100 / summary.totalInterviewQuestions) : 0}"
+                                 th:style="'width:' + ${pct} + '%'"></div>
+                        </div>
+                        <div class="mt-2">
+                            <a th:href="@{/interview}" class="small text-decoration-none fw-semibold">
+                                Open Question Bank <i class="bi bi-arrow-right"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-3 bg-light border">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="small fw-semibold">Primary Resume</div>
+                                <div class="small text-muted" th:if="${summary.primaryResume != null}"
+                                     th:text="${summary.primaryResume.label} + ' (' + ${summary.primaryResume.originalFilename} + ')'">
+                                    General
+                                </div>
+                                <div class="small text-muted" th:if="${summary.primaryResume == null}">
+                                    No PDF resume uploaded yet.
+                                </div>
+                            </div>
+                            <a th:href="@{/resumes}" class="btn btn-outline-primary btn-sm">Manage</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="ct-card p-4 h-100">
+                    <h3 class="h6 fw-bold mb-3">Recent Activity</h3>
+                    <div th:if="${summary.recentActivities.isEmpty()}" class="ct-empty-state py-4">
+                        <p class="small mb-0">Your recent job, skill, quiz, and resume updates will appear here.</p>
+                    </div>
+                    <ul class="list-group list-group-flush" th:if="${!summary.recentActivities.isEmpty()}">
+                        <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-start gap-2"
+                            th:each="act : ${summary.recentActivities}">
+                            <div>
+                                <span class="badge badge-soft-primary me-2" th:text="${act.module}">Module</span>
+                                <span class="small fw-medium" th:text="${act.description}">Action</span>
+                            </div>
+                            <small class="text-muted text-nowrap"
+                                   th:text="${#temporals.format(act.createdAt, 'dd MMM, HH:mm')}">Date</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', () => {
+        const jobCountsMap = /*[[${summary.jobStatusCounts}]]*/ {};
+        const skillCategoryMap = /*[[${summary.skillCategoryProgress}]]*/ {};
+        const aptitudeLabels = /*[[${summary.aptitudeAttemptLabels}]]*/ [];
+        const aptitudeScores = /*[[${summary.aptitudeAttemptScores}]]*/ [];
+
+        const jobCanvas = document.getElementById('jobStatusChart');
+        if (jobCanvas && Object.keys(jobCountsMap).length > 0) {
+            new Chart(jobCanvas, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(jobCountsMap),
+                    datasets: [{
+                        data: Object.values(jobCountsMap),
+                        backgroundColor: ['#94A3B8', '#2563EB', '#06B6D4', '#F59E0B', '#10B981', '#EF4444'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12 } } }
+                }
+            });
+        }
+
+        const skillCanvas = document.getElementById('skillCategoryChart');
+        if (skillCanvas && Object.keys(skillCategoryMap).length > 0) {
+            new Chart(skillCanvas, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(skillCategoryMap),
+                    datasets: [{
+                        label: 'Avg Progress (%)',
+                        data: Object.values(skillCategoryMap),
+                        backgroundColor: '#2563EB',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        const aptCanvas = document.getElementById('aptitudePerformanceChart');
+        if (aptCanvas && aptitudeLabels.length > 0) {
+            new Chart(aptCanvas, {
+                type: 'line',
+                data: {
+                    labels: aptitudeLabels,
+                    datasets: [{
+                        label: 'Score %',
+                        data: aptitudeScores,
+                        borderColor: '#0B1F3A',
+                        backgroundColor: 'rgba(37, 99, 235, 0.14)',
+                        fill: true,
+                        tension: 0.3,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, max: 100 } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+    });
+</script>
+</body>
+</html>

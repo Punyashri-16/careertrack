@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' | CareerTrack'">CareerTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/careertrack.css}" rel="stylesheet">
+</head>
+
+<body>
+<div th:fragment="appShell(pageTitle, activePage, content)">
+    <div id="ctSidebarBackdrop" class="ct-sidebar-backdrop"></div>
+    <div class="ct-app-shell">
+        <!-- Sidebar -->
+        <aside id="ctSidebar" class="ct-sidebar">
+            <div class="ct-sidebar-brand">
+                <a th:href="@{/dashboard}" class="ct-brand-logo">
+                    <span class="ct-brand-icon"><i class="bi bi-compass-fill"></i></span>
+                    <span>CareerTrack</span>
+                </a>
+                <div class="ct-brand-tagline">Your Journey. Your Skills. Your Career.</div>
+            </div>
+
+            <nav class="ct-nav-list" aria-label="Primary navigation">
+                <div class="ct-nav-section-label">Overview</div>
+                <a th:href="@{/dashboard}" class="ct-nav-link"
+                   th:classappend="${activePage == 'dashboard'} ? 'active'">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <div class="ct-nav-section-label mt-2">Placement Modules</div>
+                <a th:href="@{/jobs}" class="ct-nav-link"
+                   th:classappend="${activePage == 'jobs'} ? 'active'">
+                    <i class="bi bi-briefcase-fill"></i>
+                    <span>Job Tracker</span>
+                </a>
+                <a th:href="@{/skills}" class="ct-nav-link"
+                   th:classappend="${activePage == 'skills'} ? 'active'">
+                    <i class="bi bi-bar-chart-steps"></i>
+                    <span>Skill Tracker</span>
+                </a>
+                <a th:href="@{/interview}" class="ct-nav-link"
+                   th:classappend="${activePage == 'interview'} ? 'active'">
+                    <i class="bi bi-chat-square-text-fill"></i>
+                    <span>Interview Prep</span>
+                </a>
+                <a th:href="@{/aptitude}" class="ct-nav-link"
+                   th:classappend="${activePage == 'aptitude'} ? 'active'">
+                    <i class="bi bi-stopwatch-fill"></i>
+                    <span>Aptitude Practice</span>
+                </a>
+                <a th:href="@{/resumes}" class="ct-nav-link"
+                   th:classappend="${activePage == 'resumes'} ? 'active'">
+                    <i class="bi bi-file-earmark-pdf-fill"></i>
+                    <span>Resume Manager</span>
+                </a>
+
+                <div class="ct-nav-section-label mt-2">Account</div>
+                <a th:href="@{/profile}" class="ct-nav-link"
+                   th:classappend="${activePage == 'profile'} ? 'active'">
+                    <i class="bi bi-person-gear"></i>
+                    <span>Profile &amp; Settings</span>
+                </a>
+            </nav>
+
+            <div class="ct-sidebar-footer">
+                <div class="d-flex align-items-center gap-2 mb-3 px-1">
+                    <div class="rounded-circle bg-primary d-flex align-items-center justify-content-center text-white fw-semibold"
+                         style="width: 36px; height: 36px; flex-shrink: 0;">
+                        <i class="bi bi-mortarboard-fill"></i>
+                    </div>
+                    <div class="text-truncate">
+                        <div class="text-white small fw-semibold text-truncate" sec:authentication="principal.fullName">Student</div>
+                        <div class="text-secondary" style="font-size: 0.72rem;" sec:authentication="name">student@college.edu</div>
+                    </div>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-box-arrow-right"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="ct-main-area">
+            <header class="ct-topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button id="ctSidebarToggle" type="button" class="btn btn-light border d-lg-none" aria-label="Toggle navigation">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
+                    <div>
+                        <h1 class="h5 mb-0 fw-bold text-dark" th:text="${pageTitle}">Dashboard</h1>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <a th:href="@{/jobs/new}" class="btn btn-primary btn-sm d-none d-sm-inline-flex align-items-center gap-1">
+                        <i class="bi bi-plus-lg"></i>
+                        <span>Add Application</span>
+                    </a>
+                    <a th:href="@{/profile}" class="btn btn-light border btn-sm d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-person-circle text-primary"></i>
+                        <span class="d-none d-md-inline" sec:authentication="principal.fullName">Student</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="ct-content">
+                <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <span th:text="${successMessage}">Success</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <span th:text="${errorMessage}">Error</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+
+                <div th:replace="${content}"></div>
+            </main>
+        </div>
+    </div>
+</div>
+
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script th:src="@{/js/careertrack.js}"></script>
+</th:block>
+</body>
+</html>
